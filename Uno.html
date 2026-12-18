@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>اونوی شکل‌ها</title>
+<meta name="claude:search" content="A Persian UNO-style card game for second graders on a fixed portrait canvas of 1080 by 1920 that scales to any screen. Wooden table in the center, clay referee in front of a brick wall, shape cards compared by similarity or difference. After the computer plays, a big box explains the move for five seconds and the child presses next round.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#3a2d4a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font-family:"Vazirmatn",Tahoma,sans-serif;color:var(--ink);background:radial-gradient(circle at 10% 6%,#ffc7e3 0 12%,transparent 36%),radial-gradient(circle at 92% 30%,#bfe3ff 0 14%,transparent 40%),radial-gradient(circle at 50% 108%,#fff0a8 0 22%,transparent 48%),#fbe6ff}
+#app{position:fixed;left:50%;top:50%;width:1080px;height:1920px;transform-origin:center;overflow:hidden;font-size:28px}
+svg.ico{width:1.25em;height:1.25em;vertical-align:-.25em;fill:currentColor;stroke:currentColor}
+.clay{box-shadow:inset 6px 8px 11px rgba(255,255,255,.65),inset -7px -9px 14px rgba(0,0,0,.2),0 10px 16px rgba(70,40,90,.3)}
+.btn{font:inherit;font-weight:900;font-size:32px;border:0;border-radius:28px;padding:14px 30px;background:#ffd23f;color:#4a2d00;cursor:pointer;box-shadow:inset 4px 5px 7px rgba(255,255,255,.7),inset -5px -6px 9px rgba(0,0,0,.2),0 7px 0 #d9a400,0 12px 14px rgba(70,40,90,.3);margin:6px;display:inline-flex;align-items:center;gap:10px}
+.btn:active{transform:translateY(5px);box-shadow:inset 4px 5px 7px rgba(255,255,255,.7),inset -5px -6px 9px rgba(0,0,0,.2),0 2px 0 #d9a400}
+.btn.pink{background:#ff8fc0;color:#5a0030;box-shadow:inset 4px 5px 7px rgba(255,255,255,.7),inset -5px -6px 9px rgba(0,0,0,.2),0 7px 0 #d6558f,0 12px 14px rgba(70,40,90,.3)}
+.btn.sm{font-size:26px;padding:10px 22px}
+.btn:disabled{background:#cfc6d8;color:#7a6d88;cursor:default;box-shadow:inset 3px 4px 6px rgba(255,255,255,.6),0 4px 0 #a99db8}
+:focus-visible{outline:5px solid #7c5cff;outline-offset:3px}
+/* UNO card */
+.uc{--c:#e8283b;--w:140px;flex:none;position:relative;width:var(--w);aspect-ratio:5/7.5;background:#fff;border-radius:12%/8%;padding:5%;box-shadow:0 7px 12px rgba(40,20,60,.4)}
+.uc.big{--w:190px}.uc.mini{--w:72px}
+.uc .face{position:relative;width:100%;height:100%;background:var(--c);border-radius:9%/6%;overflow:hidden}
+.uc .oval{position:absolute;left:50%;top:50%;width:96%;height:60%;background:#fff;border-radius:50%;transform:translate(-50%,-50%) rotate(-28deg)}
+.uc .in{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transform:rotate(28deg)}
+.uc .in svg{width:62%;height:62%;overflow:visible}
+.uc .cn{position:absolute;top:5%;inset-inline-start:9%;width:22%}
+.uc .cn.e{top:auto;bottom:5%;inset-inline-start:auto;inset-inline-end:9%;transform:rotate(180deg)}
+.uc .cn svg{width:100%;display:block;filter:drop-shadow(1px 2px 0 rgba(0,0,0,.35));overflow:visible}
+.uc.back .face{background:#1b1b1f}.uc.back .oval{background:#e8283b}
+.uc.back .in b{font-size:calc(var(--w)*.2);font-weight:900;color:#ffd23f;text-shadow:2px 2px 0 #1b1b1f}
+/* header + stage (portrait: one column, top to bottom) */
+.top{position:absolute;top:20px;left:40px;right:40px;height:80px;display:flex;align-items:center;justify-content:space-between}
+.top h1{margin:0;font-size:56px;font-weight:900;color:#ff5d8f;text-shadow:0 4px 0 #ffd23f}
+.stage{position:absolute;top:112px;left:40px;width:1000px;display:grid;gap:10px;grid-template-columns:1000px;grid-template-rows:130px 340px 630px 180px 450px;align-items:center;grid-template-areas:"comp" "ref" "table" "side" "hand"}
+#compBox{grid-area:comp}#refBox{grid-area:ref}#tableBox{grid-area:table}#side{grid-area:side}#handBox{grid-area:hand}
+.row{display:flex;justify-content:center;flex-wrap:nowrap;gap:8px;align-items:center}
+#myHand{display:flex;flex-direction:column;gap:12px;justify-content:center}
+#myHand .uc,#compHand .uc{position:relative}
+#myHand .uc{cursor:pointer;transition:transform .15s}#myHand .uc:hover{transform:translateY(-14px) rotate(-2deg);z-index:5}
+.shake{animation:sh .5s}@keyframes sh{20%{transform:translateX(-14px)}40%{transform:translateX(14px)}60%{transform:translateX(-8px)}80%{transform:translateX(8px)}}
+/* wooden table */
+.table{position:relative;margin:0 auto;width:960px;height:600px;border-radius:50%;display:flex;align-items:center;justify-content:center;gap:110px;border:20px solid #7a4520;background:repeating-linear-gradient(90deg,rgba(60,30,10,.2) 0 2px,transparent 2px 56px),repeating-linear-gradient(0deg,rgba(255,230,180,.12) 0 1px,transparent 1px 7px),linear-gradient(135deg,#dba46a,#b9773c 55%,#a8672f);box-shadow:inset 10px 12px 22px rgba(255,235,190,.35),inset -12px -14px 26px rgba(0,0,0,.35),0 16px 0 #5b3216,0 28px 32px rgba(50,25,10,.4)}
+.table::after{content:"";position:absolute;inset:36px;border-radius:50%;border:4px solid rgba(70,35,10,.25);pointer-events:none}
+.slot{text-align:center;font-weight:900;font-size:28px;color:#fff3dc;text-shadow:0 2px 0 rgba(60,30,10,.7);position:relative;z-index:1}
+.slot .uc{margin:0 auto 10px}
+/* referee wall */
+.wall{position:relative;height:340px;border-radius:34px;background-color:#f2a27c;background-image:linear-gradient(rgba(255,255,255,.4) 4px,transparent 4px),linear-gradient(90deg,rgba(255,255,255,.4) 4px,transparent 4px);background-size:100% 20%,25% 20%;overflow:hidden}
+.refsvg{position:absolute;bottom:0;right:24px;height:330px;width:auto}
+.refcard{position:absolute;top:26px;right:330px;width:380px;padding:14px 6px;border-radius:28px;text-align:center;font-weight:900;font-size:48px;background:#e5e7eb}
+.refcard.sim{background:#5fe0a0}.refcard.diff{background:#ffad4d}
+.refcard svg.ico{display:block;width:96px;height:96px;margin:0 auto 4px}
+.refcard.flip{animation:fl .6s}@keyframes fl{from{transform:rotateY(90deg) scale(.7)}to{transform:none}}
+.cnt{position:absolute;top:36px;left:28px;width:250px;background:#fff7ea;border-radius:28px;padding:14px;display:flex;justify-content:space-around;font-weight:900;font-size:26px;text-align:center}
+.cnt b{display:block;font-size:56px;color:#7c5cff;line-height:1.2}
+/* status panel */
+.panel{background:#fff7ea;border-radius:32px;padding:14px 18px;display:flex;align-items:center;gap:16px;height:170px}
+.msg{flex:1;display:flex;align-items:center;gap:14px;height:100%;padding:10px 16px;font-weight:900;font-size:28px;line-height:1.6;background:#fff;border-radius:24px;text-align:start;box-shadow:inset 0 3px 6px rgba(0,0,0,.12);overflow:hidden}
+.msg .mi{flex:none;width:56px;height:56px;color:#7c5cff}.msg.bad{background:#ffe2e2;color:#a3202c}.msg.bad .mi{color:#d6283a}.msg.good{background:#dcffee;color:#0d6b3d}.msg.good .mi{color:#12a35a}
+.msg .mi svg{width:100%;height:100%}
+.panel .btn{width:270px;justify-content:center;text-align:center;line-height:1.4;margin:0}
+/* overlays */
+.over{position:absolute;inset:0;z-index:30;background:rgba(80,40,120,.55);display:flex;align-items:center;justify-content:center}
+.over[hidden]{display:none}
+.pop{background:#fff7ea;border-radius:48px;padding:36px 40px;width:960px;max-height:1800px;overflow:auto;text-align:center}
+.pop h2{margin:0 0 12px;font-weight:900;font-size:54px;display:flex;align-items:center;justify-content:center;gap:14px}
+.pop h2 svg.ico{color:#12a35a;width:1.3em;height:1.3em}
+.pair{display:flex;align-items:center;justify-content:center;gap:34px;margin:18px 0}
+.pair svg.ico{width:90px;height:90px;color:#7c5cff}
+.why{font-weight:900;font-size:40px;background:#fff;border-radius:28px;padding:20px 24px;margin:14px 0;line-height:1.7}
+.why svg.ico{color:#7c5cff}
+.bar{height:18px;border-radius:10px;background:#e6d7f5;overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.2);margin-bottom:16px}
+.bar i{display:block;height:100%;background:#7c5cff;animation:bar 5s linear forwards}@keyframes bar{from{width:100%}to{width:0}}
+.help{display:grid;grid-template-columns:1fr;gap:10px;text-align:start;font-weight:500;margin-bottom:16px;font-size:28px}
+.help div{display:flex;align-items:center;gap:18px;background:#fff;border-radius:24px;padding:10px 18px;line-height:1.7}
+.help .ico{flex:none;width:60px;height:60px;color:#7c5cff}.help .uc{--w:66px}
+#helpBox{z-index:40}
+#start{z-index:20;background:linear-gradient(160deg,#ffb3d9,#b9a4ff 55%,#8fd8ff);overflow:hidden}
+#start .fl{position:absolute;animation:fy var(--d) ease-in-out infinite alternate}
+@keyframes fy{from{transform:translateY(0) rotate(var(--r))}to{transform:translateY(-18px) rotate(calc(var(--r) + 6deg))}}
+.hero{position:relative;z-index:2;text-align:center;background:#fff7ea;border-radius:60px;padding:44px 60px;width:860px}
+.hero h1{margin:0;font-size:120px;font-weight:900;color:#ff5d8f;text-shadow:0 6px 0 #ffd23f;line-height:1.2}
+.hero p{margin:6px 0 24px;font-weight:900;font-size:40px}
+@media (prefers-reduced-motion:reduce){#start .fl,.refcard.flip,.shake{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="cl" cx=".3" cy=".25" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient></defs></svg>
+
+<header class="top">
+ <h1>اونوی شکل‌ها</h1>
+ <div><button class="btn sm pink" id="helpBtn"></button><button class="btn sm" id="newBtn"></button></div>
+</header>
+
+<main class="stage">
+ <div id="compBox"><div class="row" id="compHand"></div></div>
+ <aside id="refBox">
+  <div class="wall clay">
+   <div class="cnt clay"><span>رایانه<b id="cc"></b></span><span>تو<b id="pc"></b></span></div>
+   <div class="refcard clay" id="ref">داور</div>
+   <svg class="refsvg" viewBox="0 0 140 170" aria-hidden="true">
+    <ellipse cx="70" cy="161" rx="48" ry="8" fill="rgba(0,0,0,.2)"/>
+    <ellipse cx="34" cy="118" rx="9" ry="20" fill="#7c5cff" transform="rotate(20 34 118)"/>
+    <ellipse cx="70" cy="118" rx="40" ry="44" fill="#7c5cff"/><ellipse cx="70" cy="118" rx="40" ry="44" fill="url(#cl)"/>
+    <g transform="translate(106 112)"><rect x="-12" y="-34" width="24" height="34" rx="5" fill="#1b1b1f" transform="rotate(-24)"/><rect x="-12" y="-34" width="24" height="34" rx="5" fill="#e8283b"/><rect x="-12" y="-34" width="24" height="34" rx="5" fill="#ffd23f" transform="rotate(24)"/></g>
+    <circle cx="106" cy="118" r="10" fill="#ffcf9e"/>
+    <circle cx="70" cy="58" r="34" fill="#ffcf9e"/><circle cx="70" cy="58" r="34" fill="url(#cl)"/>
+    <path d="M35 52 Q70 2 105 52 Z" fill="#ff5d6c"/><rect x="29" y="47" width="82" height="11" rx="5.5" fill="#d93a4c"/>
+    <circle cx="58" cy="68" r="4.5" fill="#2b2140"/><circle cx="82" cy="68" r="4.5" fill="#2b2140"/>
+    <circle cx="48" cy="79" r="5" fill="#ff9aa8" opacity=".75"/><circle cx="92" cy="79" r="5" fill="#ff9aa8" opacity=".75"/>
+    <path d="M60 80 Q70 92 80 80" stroke="#2b2140" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <circle cx="96" cy="88" r="7" fill="#ffd23f"/><circle cx="96" cy="88" r="3" fill="#b98900"/>
+   </svg>
+  </div>
+ </aside>
+ <div id="tableBox">
+  <div class="table">
+   <div class="slot"><div id="pile"></div>کارت‌های وسط (<span id="dc"></span>)</div>
+   <div class="slot"><div id="base"></div>کارت وسط</div>
+  </div>
+ </div>
+ <aside id="side" class="panel clay">
+  <div class="msg" id="msg" role="status" aria-live="polite"></div>
+  <button class="btn sm pink" id="drawBtn">کارتی ندارم، یکی برمی‌دارم</button>
+ </aside>
+ <div id="handBox"><div id="myHand"></div></div>
+</main>
+
+<div class="over" id="start"><div class="hero clay"><h1>اونوی شکل‌ها</h1><p>شکل‌ها رو با هم مقایسه کن!</p><button class="btn" id="go"></button><button class="btn pink" id="helpBtn2"></button></div></div>
+<div class="over" id="helpBox" hidden><div class="pop clay"><h2>بازی چطوره؟</h2><div class="help" id="helpList"></div><button class="btn" id="helpClose">فهمیدم!</button></div></div>
+<div class="over" id="ok" hidden></div>
+</div>
+
+<script>
+const SH=[{s:3,p:'50,14 88,84 12,84'},{s:4,p:'24,24 76,24 76,76 24,76'},{s:4,p:'12,32 88,32 88,68 12,68'},{s:4,p:'50,10 86,50 50,90 14,50'},{s:4,p:'30,30 90,30 70,70 10,70'},{s:5,p:'50,12 88,40 74,86 26,86 12,40'},{s:6,p:'31,16 69,16 92,50 69,84 31,84 8,50'},{s:0,p:''}];
+const COL=[{n:'قرمز',h:'#e8283b'},{n:'نارنجی',h:'#f28a1c'},{n:'زرد',h:'#f5c800'},{n:'سبز',h:'#1fa65a'},{n:'آبی',h:'#2a7de1'},{n:'بنفش',h:'#8a4fd6'}];
+const F='font-family="Vazirmatn,Tahoma"';
+const SP={
+ skip:{n:'ایست',h:'#d6336c',d:'حریف یک نوبت بازی نمی‌کنه!',r:'تو یک نوبت بازی نمی‌کنی!',i:c=>`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="32" fill="none" stroke="${c}" stroke-width="13"/><line x1="28" y1="72" x2="72" y2="28" stroke="${c}" stroke-width="13" stroke-linecap="round"/></svg>`},
+ plus2:{n:'دو کارت',h:'#1c7ed6',d:'حریف ۲ کارت برمی‌داره!',r:'تو ۲ کارت برمی‌داری!',i:c=>`<svg viewBox="0 0 100 100"><rect x="14" y="10" width="34" height="48" rx="6" fill="${c}" opacity=".55" transform="rotate(-12 31 34)"/><rect x="38" y="16" width="34" height="48" rx="6" fill="${c}" transform="rotate(10 55 40)"/><text x="50" y="96" text-anchor="middle" font-size="30" font-weight="900" fill="${c}" ${F}>+۲</text></svg>`},
+ flip:{n:'برعکس',h:'#2f9e44',d:'قانون داور برای حریف برعکس می‌شه!',r:'قانون داور برای تو برعکس شد!',i:c=>`<svg viewBox="0 0 100 100"><g fill="${c}" stroke="${c}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><line x1="16" y1="36" x2="64" y2="36"/><polygon points="64,22 86,36 64,50" stroke-width="3"/><line x1="84" y1="66" x2="36" y2="66"/><polygon points="36,52 14,66 36,80" stroke-width="3"/></g></svg>`},
+ star:{n:'جادو',h:'#222',d:'هر وقت خواستی می‌تونی بذاریش!',r:'کارت جادو بود و برای تو اتفاقی نیفتاد.',i:()=>`<svg viewBox="0 0 100 100"><g transform="translate(50 50)"><path d="M0 0L0-38A38 38 0 0 1 38 0Z" fill="#e8283b"/><path d="M0 0L38 0A38 38 0 0 1 0 38Z" fill="#f5c800"/><path d="M0 0L0 38A38 38 0 0 1-38 0Z" fill="#1fa65a"/><path d="M0 0L-38 0A38 38 0 0 1 0-38Z" fill="#2a7de1"/></g></svg>`}};
+const IC={
+ eq:'<rect x="8" y="17" width="44" height="9" rx="4.5" stroke="none"/><rect x="8" y="34" width="44" height="9" rx="4.5" stroke="none"/>',
+ ne:'<rect x="8" y="17" width="44" height="9" rx="4.5" stroke="none"/><rect x="8" y="34" width="44" height="9" rx="4.5" stroke="none"/><line x1="19" y1="53" x2="41" y2="7" stroke-width="7" stroke-linecap="round"/>',
+ q:`<circle cx="30" cy="30" r="27" stroke="none"/><text x="30" y="42" text-anchor="middle" font-size="36" font-weight="900" fill="#fff" stroke="none" ${F}>؟</text>`,
+ redo:'<path d="M48 30a18 18 0 1 1-6-13.5" fill="none" stroke-width="7" stroke-linecap="round"/><polygon points="34,4 54,16 38,28" stroke="none"/>',
+ play:'<polygon points="14,8 54,30 14,52" stroke-width="4" stroke-linejoin="round"/>',
+ trophy:'<path d="M18 6h24v16a12 12 0 0 1-24 0z" stroke="none"/><path d="M18 12H7c0 11 5 17 13 18M42 12h11c0 11-5 17-13 18" fill="none" stroke-width="5"/><rect x="26" y="34" width="8" height="11" stroke="none"/><rect x="17" y="45" width="26" height="9" rx="3" stroke="none"/>',
+ check:'<circle cx="30" cy="30" r="27" stroke="none"/><path d="M17 31l9 9 17-19" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>',
+ cross:'<circle cx="30" cy="30" r="27" stroke="none"/><path d="M20 20l20 20M40 20L20 40" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>',
+ judge:'<circle cx="30" cy="30" r="27" stroke="none"/><circle cx="30" cy="30" r="9" fill="#fff" stroke="none"/>'};
+const ico=k=>`<svg class="ico" viewBox="0 0 60 60" aria-hidden="true">${IC[k]}</svg>`;
+const $=i=>document.getElementById(i),fa=n=>Number(n).toLocaleString('fa-IR'),rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function fit(){const s=Math.min(innerWidth/1080,innerHeight/1920);$('app').style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener('resize',fit);fit();
+function shp(sh,f){const g=sh.s?`<polygon points="${sh.p}"`:`<circle cx="50" cy="50" r="36"`;
+ return `<svg viewBox="0 0 100 100" aria-hidden="true">${g} fill="${f}" stroke="${f}" stroke-width="9" stroke-linejoin="round"/></svg>`}
+function cardEl(c,cls=''){const d=document.createElement('div');d.className='uc '+cls;let col,sym,cor;
+ if(c.t==='x'){const X=SP[c.k];col=X.h;sym=X.i(X.h);cor=X.i('#fff');d.setAttribute('aria-label',X.n)}
+ else{col=c.col.h;sym=shp(c.sh,col);cor=shp(c.sh,'#fff');d.setAttribute('aria-label','کارت '+c.col.n)}
+ d.style.setProperty('--c',col);
+ d.innerHTML=`<div class="face"><span class="cn">${cor}</span><div class="oval"><div class="in">${sym}</div></div><span class="cn e">${cor}</span></div>`;return d}
+function backEl(cls=''){const d=document.createElement('div');d.className='uc back '+cls;d.innerHTML='<div class="face"><div class="oval"><div class="in"><b>اونو</b></div></div></div>';return d}
+const sideTxt=s=>s?fa(s)+' ضلع':'بدون ضلع';
+function rule(c,t,m){
+ if(m==='sim'){
+  if(c.col.n===t.col.n)return 'رنگ هر دو '+c.col.n+' است';
+  if(c.sh.s&&c.sh.s===t.sh.s)return 'هر دو '+fa(c.sh.s)+' ضلع دارند';
+  if(c.sh.s&&t.sh.s)return 'هر دو ضلع و گوشه دارند';
+  if(!c.sh.s&&!t.sh.s)return 'هر دو گردند و ضلع ندارند';
+  return null}
+ if(c.col.n!==t.col.n&&c.sh.s!==t.sh.s)return 'رنگشان فرق دارد ('+c.col.n+' و '+t.col.n+') و تعداد ضلعشان هم فرق دارد ('+sideTxt(c.sh.s)+' و '+sideTxt(t.sh.s)+')';
+ return null}
+
+let deck,junk,base,hand,turn,ref,busy,flipNext,tm;
+function build(){const a=[];SH.forEach(sh=>COL.forEach(col=>a.push({t:'s',sh,col})));Object.keys(SP).forEach(k=>a.push({t:'x',k},{t:'x',k}));return shuffle(a)}
+function give(w,n){for(let i=0;i<n;i++){if(!deck.length){deck=shuffle(junk);junk=[]}const c=deck.pop();if(c)hand[w].push(c)}}
+function say(t,k){const m=$('msg');m.className='msg '+(k||'');m.innerHTML=`<span class="mi">${ico(k==='bad'?'cross':k==='good'?'check':'judge')}</span><span></span>`;m.lastChild.textContent=t}
+function newGame(){deck=build();junk=[];hand={p:[],c:[]};
+ do{base=deck.pop();if(base.t==='x')junk.push(base)}while(base.t==='x');
+ give('p',6);give('c',6);turn='p';flipNext=null;clearTimeout(tm);$('ok').hidden=true;render();startTurn()}
+function startTurn(){
+ const f=flipNext&&flipNext.who===turn;ref=f?flipNext.val:rnd(['sim','diff']);if(f)flipNext=null;
+ render(true);
+ if(turn==='p'){busy=false;say(f?'داور برعکس شد! کارتت رو درست انتخاب کن.':'نوبت توئه! کارت داور رو نگاه کن و یک کارت بذار.')}
+ else{busy=true;say('رایانه داره فکر می‌کنه…');setTimeout(compMove,1800)}}
+function place(w,i){const c=hand[w].splice(i,1)[0];if(c.t==='s'){junk.push(base);base=c}else junk.push(c);return c}
+function after(w,c){
+ if(!hand[w].length){win(w);return}
+ const o=w==='p'?'c':'p';let nx=o,t='';
+ if(c.t==='x'){
+  if(c.k==='skip'){nx=w;t=o==='c'?'رایانه یک نوبت بازی نمی‌کنه!':'تو یک نوبت بازی نمی‌کنی!'}
+  if(c.k==='plus2'){give(o,2);nx=w;t=o==='c'?'رایانه ۲ کارت برداشت!':'تو ۲ کارت برداشتی!'}
+  if(c.k==='flip'){flipNext={who:o,val:ref==='sim'?'diff':'sim'};t=o==='c'?'قانون داور برای رایانه برعکس شد!':'قانون داور برای تو برعکس شد!'}
+  if(c.k==='star'){t='کارت جادو گذاشته شد!'}}
+ render();say(t||(o==='c'?'نوبت رایانه!':'نوبت توئه!'));
+ setTimeout(()=>{turn=nx;startTurn()},w==='c'?200:1500)}
+function mine(i){
+ if(busy||turn!=='p')return;const c=hand.p[i];busy=true;
+ if(c.t==='x'){place('p',i);render();after('p',c);return}
+ const why=rule(c,base,ref);
+ if(!why){give('p',1);render();const h=$('myHand');h.classList.remove('shake');void h.offsetWidth;h.classList.add('shake');
+  say('اوه! این درست نبود. یک کارت جریمه از وسط گرفتی.','bad');setTimeout(()=>{turn='c';startTurn()},2400);return}
+ const old=base;place('p',i);render();showOK(c,old,why,()=>after('p',c))}
+/* big boxes */
+function popOpen(html,cb,auto){const o=$('ok');o.innerHTML=html;o.hidden=false;let done=false;
+ const go=()=>{if(done)return;done=true;clearTimeout(tm);o.hidden=true;cb()};
+ const nx=$('nx');
+ if(auto){tm=setTimeout(go,5000);nx.onclick=go}
+ else{nx.disabled=true;tm=setTimeout(()=>{nx.disabled=false;nx.focus()},5000);nx.onclick=()=>{if(!nx.disabled)go()}}}
+const nxBtn='<button class="btn" id="nx">دور بعد '+ico('play')+'</button>';
+function showOK(c,old,why,cb){
+ popOpen(`<div class="pop clay"><h2>${ico('check')}آفرین! درست بود</h2><div class="pair" id="pair"></div><div class="why">${ico(ref==='sim'?'eq':'ne')} ${ref==='sim'?'شباهت':'تفاوت'}:<br>${why}</div><div class="bar"><i></i></div>${nxBtn}</div>`,cb,true);
+ const b=document.createElement('span');b.innerHTML=ico(ref==='sim'?'eq':'ne');$('pair').append(cardEl(old,'big'),b.firstChild,cardEl(c,'big'))}
+function showComp(c,old,why,cb){
+ let title,txt;
+ if(c==='draw'){title='رایانه کارتی نداشت';txt='رایانه نتونست کارتی بذاره و یک کارت از وسط برداشت.'}
+ else if(c.t==='x'){title='رایانه کارت ویژه گذاشت';txt=SP[c.k].r}
+ else{title='رایانه یک کارت گذاشت';txt=ico(ref==='sim'?'eq':'ne')+' '+(ref==='sim'?'شباهت':'تفاوت')+':<br>چون '+why}
+ popOpen(`<div class="pop clay"><h2>${title}</h2><div class="pair" id="pair"></div><div class="why">${txt}</div><div class="bar"><i></i></div>${nxBtn}</div>`,cb,false);
+ const P=$('pair');
+ if(c==='draw')P.append(backEl('big'));
+ else if(c.t==='x')P.append(cardEl(c,'big'));
+ else{const b=document.createElement('span');b.innerHTML=ico(ref==='sim'?'eq':'ne');P.append(cardEl(old,'big'),b.firstChild,cardEl(c,'big'))}}
+function win(w){busy=true;
+ popOpen(`<div class="pop clay"><h2>${w==='p'?ico('trophy')+'آفرین! تو برنده شدی!':'این بار رایانه برد!'}</h2><p style="font-weight:900;font-size:38px">${w==='p'?'همه کارت‌هات تموم شد!':'دوباره امتحان کن، می‌تونی!'}</p><button class="btn" id="nx">${ico('redo')} بازی دوباره</button></div>`,newGame,true);
+ clearTimeout(tm)}
+function compMove(){
+ const ok=[],sp=[];hand.c.forEach((c,i)=>{if(c.t==='x')sp.push(i);else if(rule(c,base,ref))ok.push(i)});
+ let i;if(sp.length&&(!ok.length||Math.random()<.4))i=rnd(sp);else if(ok.length)i=rnd(ok);
+ if(i===undefined){give('c',1);render();showComp('draw',null,'',()=>{turn='p';startTurn()});return}
+ const c=hand.c[i],old=base,why=c.t==='s'?rule(c,base,ref):'';place('c',i);render();
+ showComp(c,old,why,()=>after('c',c))}
+$('drawBtn').onclick=()=>{if(busy||turn!=='p')return;busy=true;give('p',1);render();say('یک کارت از وسط برداشتی.');setTimeout(()=>{turn='c';startTurn()},1500)};
+
+function overlap(el,w,avail){const k=el.children.length,need=k*(w+8);[...el.children].forEach((c,i)=>{c.style.marginInlineStart=(i&&need>avail)?-((need-avail)/(k-1))+'px':''})}
+function render(flip){
+ const ch=$('compHand');ch.innerHTML='';hand.c.forEach(()=>ch.appendChild(backEl('mini')));overlap(ch,72,980);
+ $('dc').textContent=fa(deck.length);$('cc').textContent=fa(hand.c.length);$('pc').textContent=fa(hand.p.length);
+ const p=$('pile');p.innerHTML='';p.appendChild(backEl('big'));
+ const b=$('base');b.innerHTML='';b.appendChild(cardEl(base,'big'));
+ const r=$('ref');r.className='refcard clay '+(ref||'');r.innerHTML=ref==='sim'?ico('eq')+'شباهت':ref==='diff'?ico('ne')+'تفاوت':'داور';
+ if(flip){void r.offsetWidth;r.classList.add('flip')}
+ const h=$('myHand');h.innerHTML='';const n=hand.p.length,half=n>7?Math.ceil(n/2):n;
+ for(let s=0;s<n;s+=half){const row=document.createElement('div');row.className='row';
+  hand.p.slice(s,s+half).forEach((c,j)=>{const i=s+j,e=cardEl(c);e.tabIndex=0;e.setAttribute('role','button');e.onclick=()=>mine(i);e.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();mine(i)}};row.appendChild(e)});
+  h.appendChild(row);overlap(row,140,980)}}
+
+/* help + start */
+(function(){
+ $('helpBtn').innerHTML=ico('q')+' بازی چطوره؟';$('helpBtn2').innerHTML=ico('q')+' بازی چطوره؟';
+ $('newBtn').innerHTML=ico('redo')+' بازی تازه';$('go').innerHTML=ico('play')+' بزن بریم!';
+ const L=$('helpList');
+ const add=(el,txt)=>{const d=document.createElement('div');if(el)d.append(el);const s=document.createElement('span');s.innerHTML=txt;d.append(s);L.append(d)};
+ const ic=k=>{const s=document.createElement('span');s.innerHTML=ico(k);return s.firstChild};
+ add(ic('judge'),'<b>داور</b> هر دور یک کارت نشون می‌ده. کارتت رو با <b>کارت وسط</b> مقایسه کن.');
+ add(ic('eq'),'<b>شباهت:</b> رنگشون یکی باشه، یا تعداد ضلع‌هاشون یکی باشه، یا هر دو ضلع و گوشه داشته باشن.');
+ add(ic('ne'),'<b>تفاوت:</b> هم رنگشون فرق کنه، هم تعداد ضلع‌هاشون.');
+ add(ic('cross'),'اشتباه کردی؟ یک کارت جریمه می‌گیری! درست بگی؟ یک توضیح بزرگ می‌بینی.');
+ add(ic('play'),'بعد از نوبت رایانه، توضیحش رو بخون و «دور بعد» رو بزن.');
+ add(ic('trophy'),'هر کس زودتر کارت‌هاش تموم بشه برنده‌ست.');
+ Object.keys(SP).forEach(k=>add(cardEl({t:'x',k}),'<b>'+SP[k].n+':</b> '+SP[k].d));
+ const S=$('start'),pool=shuffle(SH.flatMap(sh=>COL.map(col=>({t:'s',sh,col})))).slice(0,16);
+ const cs=shuffle(pool.concat(Object.keys(SP).flatMap(k=>[{t:'x',k},{t:'x',k}])));
+ cs.forEach((c,i)=>{const e=cardEl(c);e.classList.add('fl');const col=i%4,row=Math.floor(i/4);
+  e.style.cssText+=`;--w:170px;left:${col*270+50+Math.round(Math.random()*30-15)}px;top:${row*320+28+Math.round(Math.random()*20-10)}px;--r:${Math.round(Math.random()*50-25)}deg;--d:${(3+Math.random()*3).toFixed(1)}s`;
+  S.prepend(e)});
+ $('go').onclick=()=>{S.hidden=true;newGame()};
+ const open=()=>$('helpBox').hidden=false;$('helpBtn').onclick=open;$('helpBtn2').onclick=open;
+ $('helpClose').onclick=()=>$('helpBox').hidden=true;$('newBtn').onclick=newGame;
+ deck=build();junk=[];hand={p:[],c:[]};base=deck.find(c=>c.t==='s');render();say('برای شروع، دکمه «بزن بریم» رو بزن!');
+})();
+</script>
+</body>
+</html>
